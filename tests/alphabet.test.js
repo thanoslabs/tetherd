@@ -7,7 +7,7 @@ test('coverage ignores case, accents, punctuation and repetitions',()=>{
 });
 test('coverage is bounded by 26 and rewards higher scores',()=>{
   assert.equal(alphabetScore(['abcdefghijklmnopqrstuvwxyz']),26);
-  assert.equal(scoreAgainstPar(['Fox','Xylophone'],8),2);
+  assert.equal(scoreAgainstPar(['Fox','Xylophone'],8),1);
   assert.equal(alphabetScore([]),0);
 });
 test('marginal scores recompute after edits',()=>{
