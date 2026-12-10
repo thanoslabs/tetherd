@@ -88,3 +88,5 @@
 .chain-board .question.active{border-color:#7899cf;background:#233650}
 .chain-board .question:hover{border-color:#a4b9fa}
 @media(max-width:480px){.chain-board .chain-slot{min-height:70px;padding:13px 15px;gap:12px}.chain-board .chain-answer{font-size:clamp(23px,7vw,32px)}}
+
+.alphabet-tracker{margin:1rem 0}.alphabet-tracker>div{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}.alphabet-tracker span{display:grid;place-items:center;aspect-ratio:1;border:1px solid currentColor;border-radius:4px;opacity:.45;font-size:.8rem}.alphabet-tracker span.collected{background:#367caa;color:white;opacity:1}
