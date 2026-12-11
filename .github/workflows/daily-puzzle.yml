@@ -8,6 +8,11 @@ on:
         description: 'UTC date (YYYY-MM-DD); optional single-date override'
         required: false
         type: string
+      overwrite:
+        description: 'Replace an existing puzzle (requires explicit date; may invalidate player progress)'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: write
@@ -24,8 +29,15 @@ jobs:
       - name: Generate and validate daily puzzle
         env:
           PUZZLE_DATE: ${{ inputs.date }}
+          OVERWRITE: ${{ inputs.overwrite }}
         run: |
-          if [ -n "$PUZZLE_DATE" ]; then
+          if [ "$OVERWRITE" = "true" ]; then
+            if [ -z "$PUZZLE_DATE" ]; then
+              echo "Overwrite requires an explicit date" >&2
+              exit 1
+            fi
+            node scripts/generate-daily.mjs "$PUZZLE_DATE" --force
+          elif [ -n "$PUZZLE_DATE" ]; then
             node scripts/generate-daily.mjs "$PUZZLE_DATE"
           else
             # Backfill today and tomorrow, and stage the puzzle two UTC days ahead.
@@ -41,7 +53,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add puzzles/
           if git diff --cached --quiet; then
-            echo 'Puzzle already generated'
+            echo 'No puzzle changes to publish'
             echo 'changed=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
