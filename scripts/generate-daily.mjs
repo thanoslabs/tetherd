@@ -4,11 +4,15 @@ import {questions} from '../src/questions.js';
 import {dailyQuestions,solve,normalize,PUZZLE_LENGTH,countChains,MIN_DAILY_CHAINS} from '../src/logic.js';
 import {weightedPuzzle} from '../src/weighted-puzzle.js';
 import {weightedScore} from '../src/weighted-score.js';
-const date=process.argv[2]||new Date(Date.now()+2*86400000).toISOString().slice(0,10);
+const args=process.argv.slice(2);
+const force=args.includes('--force');
+const dates=args.filter(a=>a!=='--force');
+if(dates.length>1||dates.some(a=>a.startsWith('-'))||(force&&dates.length!==1))throw Error('Usage: node scripts/generate-daily.mjs [YYYY-MM-DD] [--force]');
+const date=dates[0]||new Date(Date.now()+2*86400000).toISOString().slice(0,10);
 const [year,month,day]=date.split('-');
 const file='puzzles/'+year+'/'+month+'/'+day+'.json';
-try{await readFile(file);console.log('Puzzle already exists:',file);process.exit(0);}catch(e){if(e.code!=='ENOENT')throw e;}
 if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)throw Error('Invalid UTC date');
+try{await readFile(file);if(!force){console.log('Puzzle already exists:',file);process.exit(0);}console.log('Regenerating existing puzzle:',file);}catch(e){if(e.code!=='ENOENT')throw e;}
 const {selected:chosen,par,editor:sampleBest}=weightedPuzzle(questions,date);
 const chainCount=countChains(chosen);
 if(chainCount<MIN_DAILY_CHAINS)throw Error('Daily puzzle outside chain-count bounds: '+chainCount);
