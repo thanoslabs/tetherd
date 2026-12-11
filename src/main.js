@@ -1,3 +1,4 @@
+import {shareUrl} from './share-url.js';
 import {confirmContinuation,handoffMarkup,highlightLast} from './chain-feedback.js';
 import {readStats} from './personal-stats.js';
 import {paintPreview} from './score-preview.js';
@@ -25,7 +26,7 @@ const esc=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const save=()=>{try{localStorage.setItem(key,JSON.stringify({...state,par}));}catch{}};
 const required=i=>i&&state.answers[i-1]?last(state.answers[i-1]):'';
 const broken=i=>i>0&&state.answers[i]&&state.answers[i-1]&&first(state.answers[i])!==last(state.answers[i-1]);
-const currentShare=()=>version===4?`tether'd ${date}\n🔗 ${state.answers.filter(Boolean).length}/${length} · ${currentScore()} pts · ${alphabetScore(state.answers)}/26 letters · Par ${par} · ${state.hints}/3 hints\n${resultSquares(puzzle,state.answers,state.hinted)}\nhttps://tetherd.thanoslabs.org/play/${date}`:version===3?`tether'd ${date}\n🔗 ${state.answers.filter(Boolean).length}/${length} · ${alphabetScore(state.answers)}/26 letters · Par ${par} · ${state.hints}/3 hints\n${resultSquares(puzzle,state.answers,state.hinted)}\nhttps://thanoslabs.github.io/tetherd/play/${date}`:shareText(date,puzzle,state.answers,state.hinted,state.hints,editorMatch,date===today()?'play':'play/'+date);
+const currentShare=()=>version===4?`tether'd ${date}\n🔗 ${state.answers.filter(Boolean).length}/${length} · ${currentScore()} pts · ${alphabetScore(state.answers)}/26 letters · Par ${par} · ${state.hints}/3 hints\n${resultSquares(puzzle,state.answers,state.hinted)}\n${shareUrl('play/'+date)}`:version===3?`tether'd ${date}\n🔗 ${state.answers.filter(Boolean).length}/${length} · ${alphabetScore(state.answers)}/26 letters · Par ${par} · ${state.hints}/3 hints\n${resultSquares(puzzle,state.answers,state.hinted)}\n${shareUrl('play/'+date)}`:shareText(date,puzzle,state.answers,state.hinted,state.hints,editorMatch,'play/'+date);
 const isComplete=()=>state.answers.length===length&&state.answers.every(Boolean)&&linked(state.answers)&&new Set(state.answers.map(normalize)).size===length;
 const currentScore=()=>version===4?weightedScore(state.answers).points:version===3?alphabetScore(state.answers):score(state.answers);
 const better=(a,b)=>version>=3?a>b:a<b;
