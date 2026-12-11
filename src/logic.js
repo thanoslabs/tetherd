@@ -9,7 +9,17 @@ export const score = answers => answers.reduce((n,a)=>n+letters(a),0);
 export const linked = answers => answers.every((a,i)=>!a || i===0 || !answers[i-1] || first(a)===last(answers[i-1]));
 export const complete = answers => answers.length===PUZZLE_LENGTH && answers.every(Boolean) && linked(answers) && new Set(answers.map(normalize)).size===PUZZLE_LENGTH;
 export function distance(a,b){a=normalize(a);b=normalize(b);const dp=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=dp[0];dp[0]=i;for(let j=1;j<=b.length;j++){const temp=dp[j];dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=temp;}}return dp[b.length];}
-export function validate(question,input,required,used=[]){const v=normalize(input);if(!v)return {error:'Enter an answer.'};const match=question.answers.find(a=>normalize(a)===v);if(!match){const closest=question.answers.map(a=>({a,d:distance(a,v)})).sort((a,b)=>a.d-b.d)[0];return closest&&closest.d<=Math.max(1,Math.floor(v.length/4))?{error:'Not quite. Did you mean '+closest.a+'? Press Enter to accept.',suggestion:closest.a}:{error:'That answer is not in our accepted list.'};}if(required&&first(match)!==required)return {error:'Your answer must start with '+required.toUpperCase()+'.'};if(used.some(a=>normalize(a)===v))return {error:'You already used that answer in this chain.'};return {answer:match};}
+const answerIndexes=new WeakMap();
+function answerIndex(question){
+  let index=answerIndexes.get(question);
+  if(!index||index.source!==question.answers||index.size!==question.answers.length){
+    const entries=question.answers.map(answer=>({answer,key:normalize(answer)}));
+    index={source:question.answers,size:question.answers.length,entries,exact:new Map(entries.map(e=>[e.key,e.answer]))};
+    answerIndexes.set(question,index);
+  }
+  return index;
+}
+export function validate(question,input,required,used=[]){const v=normalize(input);if(!v)return {error:'Enter an answer.'};const index=answerIndex(question);const match=index.exact.get(v);if(!match){let closest=null;const limit=Math.max(1,Math.floor(v.length/4));for(const {answer:a,key} of index.entries){if(Math.abs(key.length-v.length)>limit)continue;const d=distance(key,v);if(!closest||d<closest.d)closest={a,d};}return closest&&closest.d<=Math.max(1,Math.floor(v.length/4))?{error:'Not quite. Did you mean '+closest.a+'? Press Enter to accept.',suggestion:closest.a}:{error:'That answer is not in our accepted list.'};}if(required&&first(match)!==required)return {error:'Your answer must start with '+required.toUpperCase()+'.'};if(used.some(a=>normalize(a)===v))return {error:'You already used that answer in this chain.'};return {answer:match};}
 // Feasibility search: stops at the first complete valid chain to keep daily loading fast.
 export function solve(sequence){const dead=new Set();function visit(i,required,used){if(i===sequence.length)return [];const key=i+'|'+required+'|'+[...used].sort().join(',');if(dead.has(key))return null;for(const a of sequence[i].answers){const n=normalize(a);if((required&&first(a)!==required)||used.has(n))continue;const next=visit(i+1,last(a),new Set([...used,n]));if(next)return [a,...next];}dead.add(key);return null;}const answers=visit(0,'',new Set());return answers?{cost:score(answers),answers}:null;}
 // Count distinct complete answer sequences, stopping once the upper limit is exceeded.
@@ -50,7 +60,7 @@ export function canComplete(sequence,answers){
     const options=fixed?[fixed]:sequence[i].answers;
     for(const answer of options){
       const n=normalize(answer);
-      if(!n||!sequence[i].answers.some(a=>normalize(a)===n)||used.has(n)||(required&&first(answer)!==required))continue;
+      if(!n||!answerIndex(sequence[i]).exact.has(n)||used.has(n)||(required&&first(answer)!==required))continue;
       used.add(n);
       if(visit(i+1,last(answer),used))return true;
       used.delete(n);
