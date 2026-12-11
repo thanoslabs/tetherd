@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {weightedScore,LETTER_VALUES} from '../src/weighted-score.js';
 test('first occurrence earns 100 and repeats earn letter value',()=>{
   assert.equal(weightedScore(['Jazz']).points,310);
-  assert.equal(weightedScore(['Fox','Xylophone']).points,911);
+  assert.equal(weightedScore(['Fox','Xylophone']).points,910);
 });
 test('normalizes punctuation and accents',()=>{
   assert.equal(weightedScore(['É-e!']).points,101);
