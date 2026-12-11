@@ -16,13 +16,14 @@ export function prepare(sequence){
 export function maximizeCoverage(sequence){
   const rows=prepare(sequence), suffix=Array(rows.length+1).fill(0);
   for(let i=rows.length-1;i>=0;i--)suffix[i]=rows[i].reduce((m,a)=>m|a.mask,suffix[i+1]);
+  const indexed=rows.map(row=>{const byStart=new Map();for(const a of row){if(!byStart.has(a.start))byStart.set(a.start,[]);byStart.get(a.start).push(a);}return byStart;});
   let best=null,visited=0;
   const used=new Set(),chain=[];
   function visit(i,end,mask){
     visited++;
     if(best&&popcount(mask|suffix[i])<=best.score)return;
     if(i===rows.length){best={score:popcount(mask),answers:[...chain]};return;}
-    const options=rows[i].filter(a=>(!end||a.start===end)&&!used.has(a.n))
+    const options=(end?(indexed[i].get(end)||[]):rows[i]).filter(a=>!used.has(a.n))
       .sort((a,b)=>popcount(mask|b.mask)-popcount(mask|a.mask));
     for(const a of options){
       used.add(a.n);chain.push(a.answer);
