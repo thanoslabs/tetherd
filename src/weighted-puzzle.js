@@ -1,3 +1,4 @@
+import {weightedBeam} from './weighted-solver.js';
 import {seeded,countChains} from './logic.js';
 import {prepare} from './alphabet-solver.js';
 import {weightedScore} from './weighted-score.js';
@@ -43,7 +44,9 @@ export function weightedPuzzle(bank,date,{trials=2000,percentile=.6,recentSequen
     if(sample.completionRate<.2)continue;
     const par=sample.scores[Math.ceil(sample.scores.length*percentile)-1];
     const skilled=simulateWeighted(selected,{trials,seed:seed+attempt,strategy:'greedy'});
-    const editor=skilled.best&&skilled.best.score>sample.best.score?skilled.best:sample.best;
+    let editor=skilled.best&&skilled.best.score>sample.best.score?skilled.best:sample.best;
+    const optimized=weightedBeam(selected);
+    if(optimized&&optimized.score>editor.score)editor=optimized;
     if(editor.score<par+200)continue;
     return {selected,par,editor,sample,skilled};
   }
