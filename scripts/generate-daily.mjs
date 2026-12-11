@@ -13,7 +13,13 @@ const [year,month,day]=date.split('-');
 const file='puzzles/'+year+'/'+month+'/'+day+'.json';
 if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date)throw Error('Invalid UTC date');
 try{await readFile(file);if(!force){console.log('Puzzle already exists:',file);process.exit(0);}console.log('Regenerating existing puzzle:',file);}catch(e){if(e.code!=='ENOENT')throw e;}
-const {selected:chosen,par,editor:sampleBest}=weightedPuzzle(questions,date);
+const recentSequences=[];
+for(let offset=1;offset<=14;offset++){
+ const previous=new Date(Date.parse(date+'T00:00:00Z')-offset*86400000).toISOString().slice(0,10);
+ try{const manifest=JSON.parse(await readFile('puzzles/'+previous.replaceAll('-','/')+'.json','utf8'));if(Array.isArray(manifest.questionIds))recentSequences.push(manifest.questionIds);}
+ catch(e){if(e.code!=='ENOENT')throw e;}
+}
+const {selected:chosen,par,editor:sampleBest}=weightedPuzzle(questions,date,{recentSequences});
 const chainCount=countChains(chosen);
 if(chainCount<MIN_DAILY_CHAINS)throw Error('Daily puzzle outside chain-count bounds: '+chainCount);
 const editor={answers:sampleBest.answers,cost:sampleBest.score};
