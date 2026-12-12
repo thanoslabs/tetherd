@@ -30,6 +30,13 @@ export function simulateWeighted(sequence,{trials=2000,seed=1,strategy='random'}
   scores.sort((a,b)=>a-b);
   return {scores,best,completionRate:scores.length/trials};
 }
+export function varietyAllowed(selected,recentSequences){
+ const categories=new Map();for(const q of selected)categories.set(q.category,(categories.get(q.category)||0)+1);
+ if(categories.size<3||Math.max(...categories.values())>2)return false;
+ if(selected.filter(q=>q.difficulty>=3).length>2)return false;
+ const ids=new Set(selected.map(q=>q.id));
+ return recentSequences.slice(0,2).every(previous=>previous.filter(id=>ids.has(id)).length<=3);
+}
 export function weightedPuzzle(bank,date,{trials=2000,percentile=.6,recentSequences=[]}={}){
   const seed=Math.floor(Date.parse(date+'T00:00:00Z')/86400000),rng=seeded(seed);
   if(!Number.isFinite(seed)||percentile<=0||percentile>1)throw Error('Invalid puzzle parameters');
@@ -38,6 +45,7 @@ export function weightedPuzzle(bank,date,{trials=2000,percentile=.6,recentSequen
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
     const selected=pool.slice(0,5);
     if(selected.length!==5||countChains(selected,10)<10)continue;
+    if(!varietyAllowed(selected,recentSequences))continue;
     const signature=selected.map(q=>q.id).sort((a,b)=>a-b).join(',');
     if(recentSequences.some(ids=>[...ids].sort((a,b)=>a-b).join(',')===signature))continue;
     const sample=simulateWeighted(selected,{trials,seed:seed+attempt});
