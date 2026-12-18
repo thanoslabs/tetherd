@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-20",
+  "questionIds": [
+    7,
+    14,
+    3,
+    4,
+    16
+  ],
+  "editorChoiceHash": "74def4763463364b3fb46aa1c17960952ea5bf2e7637f50ef801d429662d1570",
+  "editorChoiceLetters": 23,
+  "editorChoicePoints": 2343,
+  "minimumVerifiedChainCount": 10,
+  "par": 1633,
+  "version": 4
+}
